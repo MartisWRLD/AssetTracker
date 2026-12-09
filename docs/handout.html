@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AssetTracker – Project handout</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 18mm 20mm;
+    }
+
+    :root {
+      --ink: #1d1c19;
+      --muted: #5a5850;
+      --rule: #d8d4c6;
+      --link: #1f3a5f;
+      --gain: #1c6238;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 9.5pt/1.5 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: "Palatino Linotype", Palatino, "Iowan Old Style", Georgia, serif;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: 24pt;
+    }
+
+    h2 {
+      margin-top: 16pt;
+      padding-top: 10pt;
+      border-top: 1px solid var(--rule);
+      font-size: 13.5pt;
+      break-after: avoid;
+    }
+
+    h3 {
+      margin-top: 10pt;
+      font-size: 10.5pt;
+      break-after: avoid;
+    }
+
+    p,
+    ul,
+    dl,
+    table {
+      margin: 5pt 0 0;
+    }
+
+    ul {
+      padding-left: 14pt;
+    }
+
+    li + li {
+      margin-top: 2pt;
+    }
+
+    a {
+      color: var(--link);
+    }
+
+    code {
+      font: 8.5pt Consolas, "Cascadia Mono", monospace;
+    }
+
+    .subtitle {
+      margin-top: 3pt;
+      color: var(--muted);
+      font-size: 10.5pt;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: 30mm 1fr;
+      gap: 4pt 10pt;
+      margin-top: 12pt;
+    }
+
+    .facts dt,
+    th {
+      color: var(--muted);
+      font-size: 7.5pt;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .facts dt {
+      padding-top: 1.5pt;
+    }
+
+    .facts dd {
+      margin: 0;
+    }
+
+    .open {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    tr {
+      break-inside: avoid;
+    }
+
+    th,
+    td {
+      padding: 4pt 8pt 4pt 0;
+      border-bottom: 1px solid var(--rule);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th {
+      border-bottom-color: var(--muted);
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .better {
+      color: var(--gain);
+      font-weight: 600;
+    }
+
+    .logic td:first-child {
+      width: 38mm;
+      font-weight: 600;
+    }
+
+    .logic tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .apis td:first-child,
+    .apis td:nth-child(2) {
+      white-space: nowrap;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 8.5pt;
+    }
+  </style>
+</head>
+<body>
+  <h1>AssetTracker</h1>
+  <p class="subtitle">Project handout · frontend-only web app using public APIs ·</p>
+
+  <dl class="facts">
+    <dt>Team</dt>
+    <dd>Solo project. <span class="open">Martin Miniböck</span></dd>
+
+    <dt>Work split</dt>
+    <dd>
+      Idea, requirements and acceptance by the author. The code, the unit tests, the Lighthouse
+      analysis and this handout were produced with Claude Code, an AI coding assistant, working
+      from the author’s instructions.
+    </dd>
+
+    <dt>Repository</dt>
+    <dd>
+      <a href="https://github.com/MartisWRLD/AssetTracker">github.com/MartisWRLD/AssetTracker</a>
+    </dd>
+
+    <dt>Website</dt>
+    <dd><span class="open">Not deployed yet.</span></dd>
+  </dl>
+
+  <h2>Project idea</h2>
+  <p>
+    AssetTracker answers one question: what is everything I hold worth right now? You enter your
+    crypto and cash holdings once; the app fetches live prices and exchange rates from two public
+    APIs and works out value, daily change, portfolio share and profit or loss in a display
+    currency of your choice. It runs entirely in the browser, with no account and no server.
+  </p>
+
+  <h2>Functions and core logic</h2>
+
+  <h3>Functions</h3>
+  <ul>
+    <li>
+      <strong>Portfolio:</strong> search for an asset by name or ticker, add it with an amount and
+      an optional purchase price, edit it, remove it (with undo), sort the list, switch the display
+      currency between EUR, USD, CHF and GBP, and refresh prices.
+    </li>
+    <li>
+      <strong>Markets:</strong> the 50 largest crypto assets with a live filter, five sort orders,
+      a 7-day trend line, and an “Add” link that hands the asset over to the Portfolio form.
+    </li>
+    <li>
+      <strong>About:</strong> how the figures are calculated, data sources, what is stored, and the
+      accessibility statement.
+    </li>
+    <li>
+      <strong>Remembered input:</strong> holdings and settings are kept in the browser’s local
+      storage, so nothing has to be entered twice.
+    </li>
+    <li>
+      <strong>States:</strong> loading; empty (no holdings, no search results, no filter match);
+      error (no connection, timeout, rate limit, server error) with “Try again”; and invalid input
+      with a message attached to the field.
+    </li>
+  </ul>
+
+  <h3>Core logic</h3>
+  <table class="logic">
+    <tbody>
+      <tr>
+        <td>Value</td>
+        <td>
+          Amount × price in the display currency. Crypto prices arrive already quoted in that
+          currency. Cash is converted through the euro reference rates:
+          <code>amount / rate[from] × rate[to]</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>24-hour change</td>
+        <td>
+          Yesterday’s value of each holding is derived from its daily percentage change,
+          <code>value / (1 + change / 100)</code>. The portfolio change is today’s total minus
+          yesterday’s total. Cash counts as unchanged.
+        </td>
+      </tr>
+      <tr>
+        <td>Share</td>
+        <td>Value of the holding divided by the total portfolio value.</td>
+      </tr>
+      <tr>
+        <td>Profit / loss</td>
+        <td>
+          Value minus amount × purchase price. A purchase price in another currency is converted at
+          today’s rate. The total only covers holdings that have a purchase price.
+        </td>
+      </tr>
+      <tr>
+        <td>Adding to a holding</td>
+        <td>
+          Adding an asset that is already held combines the amounts and sets the purchase price to
+          the weighted average of both purchases.
+        </td>
+      </tr>
+      <tr>
+        <td>Input checks</td>
+        <td>
+          Numbers may use a dot or a comma (“0.5”, “0,5”). Empty, non-numeric and zero amounts are
+          rejected with a specific message; a search needs at least two characters.
+        </td>
+      </tr>
+      <tr>
+        <td>Requests</td>
+        <td>
+          Ten-second timeout, failures sorted into four causes, answers cached in session storage
+          (one minute for prices, one hour for exchange rates), and late answers to an outdated
+          request are discarded.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Code structure</h3>
+  <p>
+    Logic is kept apart from rendering. <code>js/lib</code> holds calculations, formatting,
+    validation and storage without any DOM access, covered by 23 unit tests.
+    <code>js/services</code> talks to the APIs. <code>js/ui</code> holds small shared DOM helpers.
+    <code>js/pages</code> has one controller per page that reads input, calls the other layers and
+    renders the result.
+  </p>
+
+  <h2>Tech stack and public APIs</h2>
+  <ul>
+    <li>HTML, CSS (custom properties, grid, light and dark colour scheme) and JavaScript modules.</li>
+    <li>No framework, no library, no fonts or icon sets, no build step.</li>
+    <li>Unit tests with the test runner built into Node.js.</li>
+    <li>Static hosting planned on Cloudflare Pages, with a content security policy in <code>_headers</code>.</li>
+  </ul>
+  <table class="apis">
+    <thead>
+      <tr>
+        <th>API</th>
+        <th>Endpoints used</th>
+        <th>Provides</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="https://docs.coingecko.com/">CoinGecko API v3</a></td>
+        <td><code>/search</code>, <code>/coins/markets</code></td>
+        <td>Asset search, prices, 24-hour and 7-day change, market value, 7-day price series</td>
+      </tr>
+      <tr>
+        <td><a href="https://frankfurter.dev/">Frankfurter API v1</a></td>
+        <td><code>/latest?base=EUR</code></td>
+        <td>European Central Bank reference exchange rates</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">Both APIs need no key, allow requests from the browser, and are rate limited.</p>
+
+  <h2>Accessibility (WCAG 2.2 AA)</h2>
+  <table class="logic">
+    <tbody>
+      <tr>
+        <td>Keyboard and focus</td>
+        <td>
+          Every function works by keyboard. Focus has a 3-pixel outline, nothing is sticky so
+          nothing covers it (2.4.11), and focus is moved deliberately after add, edit, cancel,
+          remove and undo.
+        </td>
+      </tr>
+      <tr>
+        <td>Targets and dragging</td>
+        <td>All controls are at least 24 × 24 pixels, most 44 pixels high (2.5.8). Nothing needs dragging (2.5.7).</td>
+      </tr>
+      <tr>
+        <td>Redundant entry</td>
+        <td>Holdings, display currency and sort order are remembered (3.3.7).</td>
+      </tr>
+      <tr>
+        <td>Colour and contrast</td>
+        <td>
+          Gains and losses carry an arrow and a sign as well as a colour. Lowest text contrast
+          6.4 : 1, lowest control border 4.3 : 1, calculated for both colour schemes.
+        </td>
+      </tr>
+      <tr>
+        <td>Forms</td>
+        <td>Visible labels, hints and error messages linked to their field, errors prefixed with “Error:”.</td>
+      </tr>
+      <tr>
+        <td>Announcements</td>
+        <td>Loading, results, confirmations and filter counts use status regions; failures use alert regions.</td>
+      </tr>
+      <tr>
+        <td>Structure</td>
+        <td>Page language, one main heading per page, ordered headings, header, navigation, main and footer landmarks, skip link.</td>
+      </tr>
+      <tr>
+        <td>Zoom and motion</td>
+        <td>
+          No sideways scrolling from 320 pixels width upward; tables become labelled cards on narrow
+          screens. No animations; the few transitions are off when reduced motion is requested.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Lighthouse analysis</h2>
+  <p>
+    Lighthouse 13.7.0 in headless Chrome, mobile and desktop, on the Portfolio page (core function)
+    and the Markets page. Measured on 9 December 2026 against a local static server with an empty
+    portfolio.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Page and device</th>
+        <th class="num">Performance</th>
+        <th class="num">Accessibility</th>
+        <th class="num">Best practices</th>
+        <th class="num">SEO</th>
+        <th class="num">Layout shift</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Portfolio, mobile</td>
+        <td class="num">97 → <span class="better">100</span></td>
+        <td class="num">100 → 100</td>
+        <td class="num">100 → 100</td>
+        <td class="num">100 → 100</td>
+        <td class="num">0.113 → <span class="better">0</span></td>
+      </tr>
+      <tr>
+        <td>Portfolio, desktop</td>
+        <td class="num">100 → 100</td>
+        <td class="num">100 → 100</td>
+        <td class="num">100 → 100</td>
+        <td class="num">100 → 100</td>
+        <td class="num">0 → 0</td>
+      </tr>
+      <tr>
+        <td>Markets, mobile</td>
+        <td class="num">93 → <span class="better">100</span></td>
+        <td class="num">100 → 100</td>
+        <td class="num">100 → 100</td>
+        <td class="num">100 → 100</td>
+        <td class="num">0.158 → <span class="better">0</span></td>
+      </tr>
+      <tr>
+        <td>Markets, desktop</td>
+        <td class="num">76 → <span class="better">100</span></td>
+        <td class="num">100 → 100</td>
+        <td class="num">100 → 100</td>
+        <td class="num">100 → 100</td>
+        <td class="num">0.859 → <span class="better">0</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">Each cell shows the initial state → the final state. The accessibility target of 90 is met in all four runs.</p>
+
+  <h3>Performance</h3>
+  <ul>
+    <li>
+      <strong>Found:</strong> layout shift when prices arrived. On desktop a scrollbar appeared and
+      moved the centred page sideways. The footer was visible at first and was pushed down. The
+      three summary figures were empty until the script ran and then grew.
+    </li>
+    <li>
+      <strong>Changed:</strong> scrollbar space is reserved from the start, the main area is at
+      least one screen tall so the footer starts below the fold, and the summary figures and the
+      empty-portfolio message are in the HTML from the first paint.
+    </li>
+    <li>
+      <strong>Left as is:</strong> missing cache lifetimes (a property of the local test server),
+      unminified CSS and JavaScript (about 5 KiB; fixing it would need a build step), and the
+      render-blocking stylesheet (the only one, 11 KiB).
+    </li>
+  </ul>
+
+  <h3>Accessibility</h3>
+  <ul>
+    <li><strong>Found by Lighthouse:</strong> no failed audits, in the initial or the final state.</li>
+    <li>
+      <strong>Found by manual checks before the first run, and fixed:</strong> at 375 pixels width
+      the profit figure did not wrap and caused sideways scrolling; at 640 pixels the 7-day trend
+      did the same on the Markets page; the radio buttons in the search results were 20 pixels and
+      are now 24.
+    </li>
+    <li>
+      <strong>Checked by hand because Lighthouse cannot:</strong> full keyboard operation and focus
+      order, layout at six widths from 320 to 1010 pixels, target sizes, and contrast of every
+      colour pair in both colour schemes.
+    </li>
+  </ul>
+
+  <h3>Best practices and SEO</h3>
+  <ul>
+    <li><strong>Found:</strong> no failed audits in either category. <strong>Changed:</strong> nothing.</li>
+  </ul>
+  <p class="note">
+    Lighthouse 13 also reports an “Agentic Browsing” category. It rose from 93, 100, 87 and 52 to
+    100 in all four runs through the same layout-shift fix.
+  </p>
+
+  <h2>Known limitations</h2>
+  <ul>
+    <li>Not yet tested with a screen reader, and not yet measured on the deployed site.</li>
+    <li>The Lighthouse runs used an empty portfolio; a filled one was only checked by hand.</li>
+    <li>Asset names come from CoinGecko unchanged and are not marked with their language.</li>
+    <li>Purchase prices in another currency are converted at today’s rate, not the rate on the day of purchase.</li>
+    <li>Crypto and cash only. Shares and other asset classes are not covered.</li>
+    <li>The free APIs limit requests; many refreshes in a short time lead to a “wait a minute” message.</li>
+  </ul>
+</body>
+</html>
