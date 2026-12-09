@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio – AssetTracker</title>
+  <meta name="description" content="Keep track of what your crypto and cash holdings are worth, using live public market data.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/pages/portfolio.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html">AssetTracker</a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="index.html" aria-current="page">Portfolio</a></li>
+          <li><a href="markets.html">Markets</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <div class="page-head">
+      <h1>Portfolio</h1>
+      <div class="toolbar">
+        <div class="field field--inline">
+          <label for="currency">Display currency</label>
+          <select id="currency">
+            <option value="EUR">EUR – Euro</option>
+            <option value="USD">USD – US dollar</option>
+            <option value="CHF">CHF – Swiss franc</option>
+            <option value="GBP">GBP – British pound</option>
+          </select>
+        </div>
+        <button type="button" id="refresh" class="button">Refresh prices</button>
+      </div>
+    </div>
+
+    <p id="status" class="status" role="status"></p>
+    <div id="error" class="alert" role="alert"></div>
+
+    <section class="summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading" class="visually-hidden">Summary</h2>
+      <dl class="figures">
+        <div class="figure figure--total">
+          <dt>Total value</dt>
+          <dd id="total-value">–</dd>
+        </div>
+        <div class="figure">
+          <dt>24-hour change</dt>
+          <dd id="total-change">–</dd>
+        </div>
+        <div class="figure">
+          <dt>Profit / loss<span id="profit-note"></span></dt>
+          <dd id="total-profit">–</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="section" aria-labelledby="holdings-heading">
+      <div class="section-head">
+        <h2 id="holdings-heading" tabindex="-1">Holdings</h2>
+        <div class="toolbar">
+          <div class="field field--inline">
+            <label for="sort">Sort by</label>
+            <select id="sort">
+              <option value="value">Value</option>
+              <option value="name">Name</option>
+              <option value="change">24-hour change</option>
+              <option value="profit">Profit / loss</option>
+            </select>
+          </div>
+          <a class="button" href="#add">Add a holding</a>
+        </div>
+      </div>
+
+      <div id="notice" class="notice" role="status"></div>
+
+      <p id="empty" class="empty">
+        Nothing here yet. Search for an asset below to add your first holding,
+        or pick one from the <a href="markets.html">market overview</a>.
+      </p>
+
+      <table id="holdings" class="ledger" role="table" hidden>
+        <caption class="visually-hidden">Your holdings at current prices</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Asset</th>
+            <th scope="col" role="columnheader" class="num">Amount</th>
+            <th scope="col" role="columnheader" class="num">Price</th>
+            <th scope="col" role="columnheader" class="num">24 h</th>
+            <th scope="col" role="columnheader" class="num">Value</th>
+            <th scope="col" role="columnheader" class="num">Share</th>
+            <th scope="col" role="columnheader" class="num">Profit / loss</th>
+            <th scope="col" role="columnheader"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="holding-rows" role="rowgroup"></tbody>
+      </table>
+    </section>
+
+    <section id="add" class="section panel" aria-labelledby="form-heading">
+      <h2 id="form-heading">Add a holding</h2>
+
+      <form id="search-form" novalidate>
+        <div class="field">
+          <label for="query">Asset name or symbol</label>
+          <div class="field__row">
+            <input id="query" name="query" type="search" autocomplete="off" spellcheck="false"
+                   aria-describedby="query-hint query-error">
+            <button type="submit" class="button">Search</button>
+          </div>
+          <p id="query-hint" class="hint">For example “bitcoin”, “eth” or “dollar”.</p>
+          <p id="query-error" class="field-error"></p>
+        </div>
+      </form>
+
+      <p id="search-status" class="status" role="status"></p>
+      <div id="search-error" class="alert" role="alert"></div>
+
+      <form id="holding-form" novalidate hidden>
+        <fieldset id="choices" class="choices">
+          <legend>Choose an asset</legend>
+          <div id="choice-list"></div>
+        </fieldset>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off"
+                   aria-required="true" aria-describedby="amount-hint amount-error">
+            <p id="amount-hint" class="hint">How many units you hold, for example 0.5.</p>
+            <p id="amount-error" class="field-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="cost">Purchase price per unit <span class="optional">(optional)</span></label>
+            <input id="cost" name="cost" type="text" inputmode="decimal" autocomplete="off"
+                   aria-describedby="cost-hint cost-error">
+            <p id="cost-hint" class="hint">In <span id="cost-currency">EUR</span>. Needed to work out profit and loss.</p>
+            <p id="cost-error" class="field-error"></p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="save" class="button button--primary">Add holding</button>
+          <button type="button" id="cancel" class="button">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        Prices by <a href="https://www.coingecko.com/">CoinGecko</a>. Exchange rates by
+        <a href="https://frankfurter.dev/">Frankfurter</a>, based on European Central Bank reference rates.
+        All figures are indicative and not financial advice.
+      </p>
+    </div>
+  </footer>
+
+  <template id="holding-row">
+    <tr role="row">
+      <th scope="row" role="rowheader">
+        <span class="asset__name" data-cell="name"></span>
+        <span class="asset__symbol" data-cell="symbol"></span>
+      </th>
+      <td role="cell" class="num" data-label="Amount" data-cell="amount"></td>
+      <td role="cell" class="num" data-label="Price" data-cell="price"></td>
+      <td role="cell" class="num" data-label="24 h"><span class="change" data-cell="change"></span></td>
+      <td role="cell" class="num" data-label="Value" data-cell="value"></td>
+      <td role="cell" class="num" data-label="Share">
+        <span data-cell="share"></span>
+        <span class="share-bar" aria-hidden="true"><span data-cell="share-bar"></span></span>
+      </td>
+      <td role="cell" class="num" data-label="Profit / loss"><span class="change" data-cell="profit"></span></td>
+      <td role="cell" class="row-actions">
+        <button type="button" class="button button--small" data-action="edit">Edit</button>
+        <button type="button" class="button button--small" data-action="remove">Remove</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="choice">
+    <label class="choice">
+      <input type="radio" name="asset">
+      <span class="choice__name" data-cell="name"></span>
+      <span class="choice__meta" data-cell="meta"></span>
+    </label>
+  </template>
+</body>
+</html>
