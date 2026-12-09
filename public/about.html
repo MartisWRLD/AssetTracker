@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About – AssetTracker</title>
+  <meta name="description" content="How AssetTracker works, where its data comes from, and its accessibility statement.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="index.html">AssetTracker</a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="index.html">Portfolio</a></li>
+          <li><a href="markets.html">Markets</a></li>
+          <li><a href="about.html" aria-current="page">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap prose" tabindex="-1">
+    <h1>About</h1>
+    <p class="lede">
+      AssetTracker shows what your crypto and cash holdings are worth right now.
+      You enter what you own, the app looks up current prices and does the arithmetic.
+    </p>
+
+    <section aria-labelledby="how-heading">
+      <h2 id="how-heading">How the figures are calculated</h2>
+      <dl class="glossary">
+        <dt>Value</dt>
+        <dd>Amount held multiplied by the current price in your display currency.</dd>
+        <dt>24-hour change</dt>
+        <dd>
+          The difference between today’s value and the value one day ago, worked out from each
+          asset’s daily price change. Cash is treated as unchanged.
+        </dd>
+        <dt>Share</dt>
+        <dd>The part of your total portfolio value that sits in one holding.</dd>
+        <dt>Profit / loss</dt>
+        <dd>
+          Current value minus what you paid. It only covers holdings with a purchase price.
+          A purchase price entered in another currency is converted at today’s exchange rate,
+          not the rate on the day you bought.
+        </dd>
+        <dt>Adding to a holding</dt>
+        <dd>
+          If you add an asset you already hold, the amounts are combined and the purchase price
+          becomes the weighted average of both purchases.
+        </dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="data-heading">
+      <h2 id="data-heading">Data sources</h2>
+      <ul>
+        <li>
+          <a href="https://www.coingecko.com/en/api">CoinGecko API</a>: crypto search, prices,
+          daily and weekly changes, market value.
+        </li>
+        <li>
+          <a href="https://frankfurter.dev/">Frankfurter API</a>: currency exchange rates published
+          by the European Central Bank, updated once per working day.
+        </li>
+      </ul>
+      <p>
+        Both services are free and have request limits. Prices are therefore reused for one minute
+        and only reloaded when you open a page or press “Refresh prices”.
+      </p>
+    </section>
+
+    <section aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Your data</h2>
+      <p>
+        Your holdings and settings are stored in this browser only (local storage). There is no
+        account and no server of our own. The two data services receive the names of the assets
+        you look up, but never your amounts or purchase prices.
+      </p>
+    </section>
+
+    <section aria-labelledby="a11y-heading">
+      <h2 id="a11y-heading">Accessibility statement</h2>
+      <p>
+        AssetTracker is built to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at
+        level AA. This statement describes the state on 9 December 2026.
+      </p>
+
+      <h3>What has been done</h3>
+      <ul>
+        <li>Every function works with the keyboard alone. Focus is always visible and nothing covers it.</li>
+        <li>Nothing needs dragging, and all buttons and links are at least 24 by 24 pixels.</li>
+        <li>Gains and losses are marked with an arrow and a plus or minus sign, not only by colour.</li>
+        <li>Text and controls meet the required contrast in both the light and the dark colour scheme.</li>
+        <li>Loading states, search results, confirmations and errors are announced to screen readers.</li>
+        <li>Form fields have visible labels, and error messages say what to change.</li>
+        <li>Holdings and settings are remembered, so nothing has to be typed twice.</li>
+        <li>Pages reflow to a single column at 200&nbsp;% zoom and on small screens, without sideways scrolling.</li>
+        <li>The app has no animated content, and the few transitions are switched off when reduced motion is requested.</li>
+      </ul>
+
+      <h3>How it was checked</h3>
+      <p>
+        With Lighthouse 13 for mobile and desktop on the Portfolio and Markets pages (accessibility
+        score 100 in all four runs), by operating every page with the keyboard, by measuring the layout at widths from 320 pixels
+        upward (which corresponds to 200&nbsp;% zoom and more), by measuring the size of every control,
+        and by calculating the contrast of every colour pair.
+      </p>
+
+      <h3>Known limitations</h3>
+      <ul>
+        <li>The app has not yet been tested with a screen reader by someone who relies on one.</li>
+        <li>
+          Asset names come from CoinGecko as they are. Names in other languages are not marked
+          with their language and may be mispronounced by a screen reader.
+        </li>
+        <li>
+          The small 7-day charts on the Markets page are decorative and hidden from screen readers.
+          The same trend is given as a percentage next to each chart.
+        </li>
+        <li>On small screens the tables turn into stacked cards. Each value keeps its label, but the column headers are no longer visible as a row.</li>
+        <li>Number and currency formats follow your browser’s language, while the interface text is English only.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        Prices by <a href="https://www.coingecko.com/">CoinGecko</a>. Exchange rates by
+        <a href="https://frankfurter.dev/">Frankfurter</a>, based on European Central Bank reference rates.
+        All figures are indicative and not financial advice.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
